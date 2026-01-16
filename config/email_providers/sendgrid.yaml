@@ -1,0 +1,6 @@
+# SendGrid Configuration
+sendgrid:
+  api_key: "${ENV:SENDGRID_API_KEY}"
+  from_email: "sender@example.com"
+  from_name: "Your Name"
+

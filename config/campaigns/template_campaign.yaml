@@ -1,0 +1,121 @@
+# Campaign Configuration Template
+# Copy this file and customize for your campaign
+
+campaign:
+  name: "Campaign Name"
+  description: "Campaign description"
+  start_date: "2026-01-01"
+  end_date: "2026-12-31"
+  timezone: "America/Toronto"
+
+# Operating mode
+mode:
+  type: "hybrid"  # Options: "full_auto" | "hybrid" | "manual_templates"
+  
+  hybrid:
+    enabled: true
+    llm_provider: "gemini"
+    generate_batch_size: 10
+    require_approval: true
+    fallback_to_manual: true
+
+# Contact data source
+contacts:
+  source: "csv"  # or "google_sheets", "json"
+  csv_path: "data/contacts/contacts.csv"
+  
+  required_fields:
+    - email
+  
+  optional_fields:
+    - name
+    - company
+
+# Email generation
+email_generation:
+  ai:
+    provider: "gemini"
+    model: "gemini-1.5-pro"
+    temperature: 0.7
+    max_tokens: 1000
+    
+    prompts:
+      base_prompt: |
+        Write a professional email to {name} at {email}.
+        Keep it friendly and concise (2-3 paragraphs).
+      
+      personalization_instructions: |
+        Personalize based on available contact information.
+
+  templates:
+    directory: "templates/drafts/"
+    
+    subject_templates:
+      - "Hello from {company}"
+    
+    body_template: |
+      Dear {name},
+      
+      This is a template email.
+      
+      Best regards,
+      Your Team
+
+# Human-in-the-Loop
+human_loop:
+  enabled: true
+  interface: "cli"
+  
+  triggers:
+    - "ai_generation_fails"
+    - "before_first_send"
+  
+  approval:
+    required_before_send: true
+    batch_size: 10
+
+# Email sending
+sending:
+  provider: "smtp"  # or "gmail", "sendgrid"
+  
+  smtp:
+    host: "smtp.example.com"
+    port: 587
+    use_tls: true
+    username: "${ENV:SMTP_USER}"
+    password: "${ENV:SMTP_PASS}"
+    from_email: "sender@example.com"
+    from_name: "Your Name"
+  
+  rate_limits:
+    emails_per_day: 50
+    emails_per_hour: 10
+    delay_between_emails: 30
+  
+  test_mode:
+    enabled: true
+    send_to: "test@example.com"
+
+# Tracking
+tracking:
+  opens: true
+  clicks: true
+  replies: true
+  bounces: true
+
+# Monitoring
+monitoring:
+  health:
+    check_interval_minutes: 30
+    alerts:
+      - type: "high_bounce_rate"
+        threshold: 0.05
+      - type: "low_open_rate"
+        threshold: 0.15
+
+# Output
+output:
+  log_to_sheets: false
+  daily_report:
+    enabled: false
+

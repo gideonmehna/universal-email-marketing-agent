@@ -1,0 +1,8 @@
+# Gmail Configuration
+gmail:
+  credentials_file: "credentials/gmail_oauth.json"
+  from_email: "your-email@gmail.com"
+  from_name: "Your Name"
+  scopes:
+    - "https://www.googleapis.com/auth/gmail.send"
+

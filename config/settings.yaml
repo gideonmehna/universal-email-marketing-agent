@@ -1,0 +1,27 @@
+# Global Settings for Universal Email Marketing Agent
+
+# Logging
+logging:
+  level: "INFO"
+  file: "logs/agent.log"
+  console: true
+
+# Default paths
+paths:
+  templates: "templates/drafts/"
+  data: "data/"
+  logs: "logs/"
+
+# API Keys (use environment variables)
+api_keys:
+  gemini: "${ENV:GEMINI_API_KEY}"
+  claude: "${ENV:ANTHROPIC_API_KEY}"
+  openai: "${ENV:OPENAI_API_KEY}"
+  sendgrid: "${ENV:SENDGRID_API_KEY}"
+
+# Default rate limits
+default_rate_limits:
+  emails_per_day: 50
+  emails_per_hour: 10
+  delay_between_emails: 30
+

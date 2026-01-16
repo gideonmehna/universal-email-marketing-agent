@@ -1,0 +1,283 @@
+# Campaign Configuration
+campaign:
+  name: "ReVine TV - Easter 2026 Outreach"
+  description: "Reach Adventist churches for Easter content"
+  start_date: "2026-02-15"
+  end_date: "2026-03-31"
+  timezone: "America/Toronto"
+
+# Operating mode (critical choice)
+mode:
+  type: "hybrid"  # Options: "full_auto" | "hybrid" | "manual_templates"
+  
+  # Full auto: AI generates everything
+  full_auto:
+    enabled: false
+    llm_provider: "gemini"
+    generate_on_the_fly: true
+    human_approval_required: false
+  
+  # Hybrid: AI generates, human approves
+  hybrid:
+    enabled: true
+    llm_provider: "gemini"
+    generate_batch_size: 10
+    require_approval: true
+    fallback_to_manual: true
+  
+  # Manual: Human writes templates
+  manual_templates:
+    enabled: false
+    template_dir: "templates/drafts/"
+    use_ai_for_variables: true
+
+# Contact data source
+contacts:
+  source: "google_sheets"
+  sheet_id: "abc123xyz"  # From scraper agent
+  sheet_name: "ReVine Church Database"
+  
+  required_fields:
+    - email
+    - church_name
+  
+  optional_fields:
+    - pastor_name
+    - city
+    - state
+    - website
+  
+  filters:
+    - "email is not empty"
+    - "country = 'USA' OR country = 'Canada'"
+  
+  segmentation:
+    enabled: true
+    segments:
+      - name: "has_pastor_name"
+        condition: "pastor_name is not empty"
+      - name: "no_pastor_name"
+        condition: "pastor_name is empty"
+
+# Email generation settings
+email_generation:
+  # AI-powered generation (if available)
+  ai:
+    provider: "gemini"
+    model: "gemini-1.5-pro"
+    temperature: 0.7
+    max_tokens: 1000
+    
+    prompts:
+      base_prompt: |
+        You are writing an email to a Seventh-day Adventist church pastor.
+        The email is about ReVine TV, a faith-based streaming service.
+        
+        Context:
+        - Church: {church_name}
+        - Pastor: {pastor_name}
+        - Location: {city}, {state}
+        
+        Write a warm, personal email (2-3 paragraphs) that:
+        1. Introduces ReVine TV's Easter content
+        2. Offers free access for their congregation
+        3. Makes it easy to get started
+        
+        Tone: Friendly, respectful, not salesy
+        Length: 150-200 words
+      
+      personalization_instructions: |
+        Personalize based on:
+        - If we know pastor's name, address them directly
+        - Reference their city/state naturally
+        - If church website mentions Easter plans, reference it
+  
+  # Template-based generation (fallback/manual mode)
+  templates:
+    directory: "templates/drafts/"
+    
+    variables:
+      - name: "church_name"
+        required: true
+      - name: "pastor_name"
+        required: false
+        fallback: "Pastor"
+      - name: "city"
+        required: false
+      - name: "state"
+        required: false
+    
+    subject_templates:
+      - "Free Easter Content for {church_name}"
+      - "{pastor_name}, Easter Streaming for Your Congregation"
+      - "Blessed Easter Season to {church_name}"
+    
+    body_template: |
+      Dear {pastor_name},
+      
+      I hope this email finds you well as you prepare for Easter season at {church_name}.
+      
+      I wanted to share something that might bless your congregation: ReVine TV, a faith-based streaming platform with beautiful Easter content - movies, music, and family-friendly programming.
+      
+      We're offering free access to all Adventist churches during Easter season. It's a simple way to provide your members with uplifting content they can enjoy with their families.
+      
+      Would you be interested in learning more? I'd be happy to set up access for {church_name}.
+      
+      Blessings,
+      [Your Name]
+      ReVine TV
+
+# Human-in-the-Loop settings (CRITICAL)
+human_loop:
+  enabled: true
+  
+  triggers:
+    - "ai_generation_fails"
+    - "before_first_send"
+    - "low_confidence"
+    - "api_unavailable"
+  
+  interface: "cli"
+  
+  cli:
+    show_preview: true
+    allow_edit: true
+    batch_review: true
+  
+  approval:
+    required_before_send: true
+    batch_size: 10
+    timeout_hours: 24
+  
+  confidence:
+    require_review_below: 0.7
+
+# Email sending configuration
+sending:
+  provider: "gmail"
+  
+  gmail:
+    credentials_file: "credentials/gmail_oauth.json"
+    from_email: "hello@revinedigital.com"
+    from_name: "ReVine TV Team"
+  
+  rate_limits:
+    emails_per_day: 50
+    emails_per_hour: 10
+    delay_between_emails: 30
+    
+    warmup:
+      enabled: true
+      day_1: 20
+      day_2: 30
+      day_3: 40
+      day_4: 50
+      day_5_onwards: 50
+  
+  schedule:
+    days: ["Monday", "Tuesday", "Wednesday", "Thursday"]
+    hours: "9:00-17:00"
+    timezone: "recipient"
+  
+  retry:
+    max_attempts: 3
+    backoff_minutes: [5, 15, 60]
+  
+  test_mode:
+    enabled: true
+    send_to: "your-test@email.com"
+    max_test_sends: 5
+
+# Follow-up sequence
+follow_up:
+  enabled: true
+  
+  sequences:
+    - name: "no_response"
+      trigger: "no_reply_after_days"
+      days: 3
+      template: "follow_up_1.txt"
+  
+  max_follow_ups: 2
+
+# Tracking and analytics
+tracking:
+  opens: true
+  clicks: true
+  replies: true
+  bounces: true
+  
+  pixel:
+    enabled: true
+    domain: "revinedigital.com"
+  
+  links:
+    track_all: true
+    shorten: false
+
+# Campaign monitoring
+monitoring:
+  health:
+    check_interval_minutes: 30
+    alerts:
+      - type: "high_bounce_rate"
+        threshold: 0.05
+      - type: "low_open_rate"
+        threshold: 0.15
+      - type: "sending_stopped"
+        threshold_hours: 4
+  
+  progress:
+    report_interval_minutes: 60
+    milestones: [10, 50, 100, 250, 500]
+  
+  goals:
+    target_sends: 500
+    target_open_rate: 0.25
+    target_reply_rate: 0.05
+
+# Output and reporting
+output:
+  log_to_sheets: true
+  sheet_name: "ReVine Email Campaign Tracking"
+  
+  daily_report:
+    enabled: true
+    send_to: "your-email@example.com"
+    format: "html"
+  
+  final_report:
+    generate: true
+    include_analytics: true
+    export_csv: true
+
+# Error handling
+error_handling:
+  on_send_failure:
+    action: "pause_and_alert"
+    pause_duration_minutes: 30
+  
+  on_generation_failure:
+    action: "request_human_input"
+  
+  on_api_unavailable:
+    action: "switch_to_templates"
+    notify: true
+
+# Safety and compliance
+safety:
+  unsubscribe:
+    enabled: true
+    link_text: "Unsubscribe"
+    auto_process: true
+  
+  spam_prevention:
+    check_spam_score: true
+    max_spam_score: 5
+    avoid_spam_words: true
+  
+  compliance:
+    include_physical_address: true
+    address: "123 Main St, Toronto, ON, Canada"
+    include_company_name: true
+

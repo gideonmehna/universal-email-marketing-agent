@@ -1,0 +1,10 @@
+# SMTP Configuration
+smtp:
+  host: "smtp.example.com"
+  port: 587
+  use_tls: true
+  username: "${ENV:SMTP_USER}"
+  password: "${ENV:SMTP_PASS}"
+  from_email: "sender@example.com"
+  from_name: "Your Name"
+
